@@ -8,22 +8,10 @@ paginated search API, and a React + TypeScript UI.
 
 
 
-All processing is in PostgreSQL. Filtering, sorting and pagination are combined into one IQueryable. Searching thus
-
-consists of `COUNT(*)` and a LIMIT/OFFSET page. There is no filtering or pagination in C#. The calling user is filtered out from searches (WHERE id <> @me) using the JWT sub claim as the id. Multiple education types can be selected. All variants of BTech (BTech, b.tech and B.Tech) convert to the same value. Users are not told which aspect of their login was incorrect. An incorrect password and an unknown email address both
-
-result in the same 401 error and time taken. A dummy hash is checked if the email is unknown. The expiresIn value is the true exp value. Both are sourced from the same configuration. Consistent pagination. Sorting is also consistent (id is used as the final sort criterion). Nulls for last login and date of birth will always be last in the sorted output. Realistic testing. Integration tests spin up a temporary PostgreSQL container, and test the API against this. Unit
-
-tests make assertions about the SQL that Entity Framework Core produces. Frontend features include: loading, API and network error recovery (with re-trying); 401 (logout and re-direction to
-
-login); no results; and first and last page indicators. Filters, sorting and page are all included in URLs so that
-
+All processing is in PostgreSQL. Filtering, sorting and pagination are combined into one IQueryable. Searching thus consists of `COUNT(*)` and a LIMIT/OFFSET page. There is no filtering or pagination in C#. The calling user is filtered out from searches (WHERE id <> @me) using the JWT sub claim as the id. Multiple education types can be selected. All variants of BTech (BTech, b.tech and B.Tech) convert to the same value. Users are not told which aspect of their login was incorrect. An incorrect password and an unknown email address both result in the same 401 error and time taken. A dummy hash is checked if the email is unknown. The expiresIn value is the true exp value. Both are sourced from the same configuration. Consistent pagination. Sorting is also consistent (id is used as the final sort criterion). Nulls for last login and date of birth will always be last in the sorted output. Realistic testing. Integration tests spin up a temporary PostgreSQL container, and test the API against this. Unit tests make assertions about the SQL that Entity Framework Core produces. Frontend features include: loading, API and network error recovery (with re-trying); 401 (logout and re-direction to login); no results; and first and last page indicators. Filters, sorting and page are all included in URLs.
 
 
 ## Run it
-
-refreshing and sharing is possible.
-
 
 
 .NET 8 SDK, Node 20+ and/or PostgreSQL 14+ (via Docker) are required.
@@ -64,7 +52,7 @@ Migrations. The initial migration is version-controlled. When set in development
 
 
 
-Seeding. Around 250 candidates (plus demo@example.com) are added to an initially-empty table if Database:Seed=true. All seeded users have the same password (Password@123).
+Seeding. Around 250 candidates are added to an initially-empty table if Database:Seed=true. All seeded users have the same password (Password@123).
 
 
 
@@ -102,8 +90,6 @@ dotnet test CandidateSearch.Tests
 
 Integration tests (ApiIntegrationTests) spin up a temporary PostgreSQL container using Testcontainers. The genuine API is then started and tested via HTTP. Docker must be running. These tests verify:
 
-
-
 - Duplicate emails generate 409. Poor passwords give 400. - Unknown emails and incorrect passwords both result in 401.
 
 - `expiresIn` matches the token's `exp`
@@ -118,8 +104,6 @@ Integration tests (ApiIntegrationTests) spin up a temporary PostgreSQL container
 
 - an invalid `sortBy` returns 400
 
-
-
 - Incorrect sortBy criteria gives 400. Unit tests (QueryBuilderTests) utilise the genuine Npgsql provider to convert a search query. They then make assertions about the resulting SQL. This includes filtering out the caller, converting multi-education types to ANY or IN clauses and applying LIMIT and OFFSET. Default sorting is by created_at in descending order. Further tests are in place for education type parsing, age calculation (including for leap years) and password rules. No database is required.
 
 
@@ -129,7 +113,6 @@ Integration tests (ApiIntegrationTests) spin up a temporary PostgreSQL container
 
 
 A single table holds both user account and profile information. Fields are: id, email (unique, lower-cased), password_hash (BCrypt), name, date_of_birth, gender, location, education, created_at and last_login_at (nullable). Indexed fields are:
-
 email (unique), education, gender, date_of_birth, created_at and last_login_at. CandidateQueryBuilder constructs IQueryable. CandidateSearchService executes the count and page. Only post-paginated data is memory-mapped so that date of birth can be converted to age.
 
 
@@ -138,19 +121,8 @@ email (unique), education, gender, date_of_birth, created_at and last_login_at. 
 
 
 
-Design assumptions (to clarify ambiguities in the brief) Age is based on date of birth and so never becomes outdated. minAge and maxAge therefore define a date of birth range.
-
-(age >= n identifies people born on or before today minus n years). Candidates without a date of birth cannot satisfy an Education type. Whilst the brief’s URL references BTech, its SQL refers to 'B.Tech'. Input education types are compared,
-
-regardless of case, and with dots and spaces ignored. They are then converted to the standard storage format. Unknown education types are retained but do not match any values. Gender can be Male, Female or Other (input is case-insensitive). Invalid genders produce 400. Location is searched for (ILIKE) in a case-insensitive manner. Percent (%) and underscore (_) symbols are escaped. Date criteria are inclusive and operate in UTC. For example, createdTo=2026-09-22 will include all records for the Candidates who have never logged in (last_login_at IS NULL) do not match lastLoginFrom or lastLoginTo. If there is no
-
-last login filter, such candidates are displayed as normal. They are always listed last in sorted lastLoginAt order (both ascending and descending). sortBy can be: createdAt, lastLoginAt or age. sortOrder can be asc or desc with a default of desc. If neither is
-
-provided then sorting is by createdAt in descending order. Incorrect inputs produce a 400 error containing ValidationProblemDetails. These include pageSize exceeding 100, minAge greater than maxAge, a from date later than a to date and an unrecognised sortBy criterion, amongst others.
-
-During registration, users can optionally enter name, dateOfBirth, gender and location. Seeded and registered users thus
-
-have similar profiles. Passwords must incorporate uppercase letters, lowercase letters, numbers and symbols (maximum length 72 bytes due to BCrypt constraints). Email addresses are not available through the search API. Missing functionality includes: refresh tokens and login rate limiting.
+Design assumptions (to clarify ambiguities in the brief) Age is based on date of birth and so never becomes outdated. minAge and maxAge therefore define a date of birth range.(age >= n identifies people born on or before today minus n years). Candidates without a date of birth cannot satisfy an Education type. Whilst the brief’s URL references BTech, its SQL refers to 'B.Tech'. Input education types are compared, regardless of case, and with dots and spaces ignored. They are then converted to the standard storage format. Unknown education types are retained but do not match any values. Gender can be Male, Female or Other (input is case-insensitive). Invalid genders produce 400. Location is searched for (ILIKE) in a case-insensitive manner. Percent (%) and underscore (_) symbols are escaped. Date criteria are inclusive and operate in UTC. For example, createdTo=2026-09-22 will include all records for the Candidates who have never logged in (last_login_at IS NULL) do not match lastLoginFrom or lastLoginTo. If there is no last login filter, such candidates are displayed as normal. They are always listed last in sorted lastLoginAt order (both ascending and descending). sortBy can be: createdAt, lastLoginAt or age. sortOrder can be asc or desc with a default of desc. If neither is provided then sorting is by createdAt in descending order. Incorrect inputs produce a 400 error containing ValidationProblemDetails. These include pageSize exceeding 100, minAge greater than maxAge, a from date later than a to date and an unrecognised sortBy criterion, amongst others.
+During registration, users can optionally enter name, dateOfBirth, gender and location. Seeded and registered users thus have similar profiles. Passwords must incorporate uppercase letters, lowercase letters, numbers and symbols (maximum length 72 bytes due to BCrypt constraints). Email addresses are not available through the search API. Missing functionality includes: refresh tokens and login rate limiting.
 
 
 
@@ -162,9 +134,9 @@ Spend around 16.25 hours
 
 Reading brief, clarifying points, defining schema and API 2.5 Database schema, EF Core modelling and migration 1.5
 
-| Registration, login and JWT authentication | 2.0 |
+Registration, login and JWT authentication 2.0
 
-| Search endpoint: filters, sorting, pagination, validation | 3.0 |
+Search endpoint: filters, sorting, pagination, validation 3.0
 
 Search API – filtering, sorting, pagination and validation 3.0 React and Typescript frontend, API and state handling 3.0
 
