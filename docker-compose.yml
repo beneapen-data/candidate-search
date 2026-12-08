@@ -1,0 +1,32 @@
+# Brings up PostgreSQL + the API. Run the frontend separately (see README).
+# Requires a .env file: copy .env.example and edit it.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: candidate_search
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d candidate_search"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=candidate_search;Username=postgres;Password=${POSTGRES_PASSWORD}"
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in .env}
+      Database__MigrateOnStartup: "true"
+      Database__Seed: "true"
+    ports:
+      - "5080:8080"
+
+volumes:
+  pgdata:
