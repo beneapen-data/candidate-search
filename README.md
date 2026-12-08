@@ -158,13 +158,7 @@ have similar profiles. Passwords must incorporate uppercase letters, lowercase l
 
 
 
-Generally around 16.25 hours were spent within the 24-hour period.
-
-
-
-| Area | Hours |
-
-|---|---|
+Spend around 16.25 hours
 
 Reading brief, clarifying points, defining schema and API 2.5 Database schema, EF Core modelling and migration 1.5
 
@@ -178,7 +172,13 @@ Search API – filtering, sorting, pagination and validation 3.0 React and Types
 
 ## What I would do next
 
-Include refresh tokens together with refresh token rotation. Limit login requests. Create a pg_trgm index to maintain efficient location 'contains’ searching for large tables. Have a lookup table and API endpoint providing education type options. This would ensure the frontend and API access the Implement frontend component testing. Also conduct browser end-to-end testing (using Playwright) for the login and search Automate execution of unit and integration tests via a GitHub Actions process on each code push. Transition to keyset pagination for extremely deep pages.
+Include refresh tokens together with refresh token rotation. 
+Limit login requests. 
+Create a pg_trgm index to maintain efficient location 'contains’ searching for large tables. 
+Have a lookup table and API endpoint providing education type options. 
+This would ensure the frontend and API access the Implement frontend component testing. 
+Also conduct browser end-to-end testing (using Playwright) for the login and search Automate execution of unit and integration tests via a GitHub Actions process on each code push. 
+Transition to keyset pagination for extremely deep pages.
 
 
 
